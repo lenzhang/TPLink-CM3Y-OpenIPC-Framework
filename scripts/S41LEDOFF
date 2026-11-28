@@ -1,0 +1,16 @@
+#!/bin/sh
+# CM3Y: the bicolor status LED next to the lens is on PAD_PM_LED0 (gpio76, green) and
+# PAD_PM_LED1 (gpio77, red). At boot the SStar EMAC driver muxes these pads to PM_LED_MODE
+# (reg 0x0E_28 bits[5:4]=01, phys 0x1F001CA0), so the Ethernet PHY link/activity signals
+# drive the LED and it blinks/changes colour with traffic. Requesting the pads as GPIO
+# switches them back to GPIO mode; drive low (LEDs are active high per TP oem.config) = off.
+case "$1" in
+	start|restart|"")
+		for g in 76 77; do
+			[ -d /sys/class/gpio/gpio$g ] || echo $g > /sys/class/gpio/export
+			echo out > /sys/class/gpio/gpio$g/direction
+			echo 0 > /sys/class/gpio/gpio$g/value
+		done
+		;;
+esac
+exit 0

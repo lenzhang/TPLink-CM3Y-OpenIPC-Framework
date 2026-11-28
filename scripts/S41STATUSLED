@@ -1,0 +1,31 @@
+#!/bin/sh
+# CM3Y bicolor status LED next to the lens: gpio76 = green (PAD_PM_LED0), gpio77 = red (PAD_PM_LED1),
+# both active high (TP oem.config). The SStar EMAC driver muxes these pads to PM_LED_MODE at boot
+# (reg 0x0E_28 bits[5:4]=01, phys 0x1F001CA0) so the Ethernet PHY makes the LED blink.
+# Claiming them as GPIOs returns the pads to GPIO mode; we then drive them steadily.
+# Setting: fw_setenv status_led green|red|yellow|off   (unset = green)
+# Apply live: /etc/init.d/S41STATUSLED restart
+set_led() {
+	for g in 76 77; do
+		[ -d /sys/class/gpio/gpio$g ] || echo $g > /sys/class/gpio/export
+		echo out > /sys/class/gpio/gpio$g/direction
+	done
+	echo $1 > /sys/class/gpio/gpio76/value
+	echo $2 > /sys/class/gpio/gpio77/value
+}
+case "$1" in
+	start|restart|"")
+		mode=$(fw_printenv -n status_led 2>/dev/null)
+		case "${mode:-green}" in
+			off) set_led 0 0 ;;
+			red) set_led 0 1 ;;
+			yellow) set_led 1 1 ;;
+			green) set_led 1 0 ;;
+			*) echo "status_led: unknown value '$mode', using green"; mode=green; set_led 1 0 ;;
+		esac
+		logger -t statusled "status LED ${mode:-green}"
+		;;
+	stop) ;;
+	*) echo "Usage: $0 {start|restart}"; exit 1 ;;
+esac
+exit 0

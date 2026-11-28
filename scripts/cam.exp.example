@@ -1,0 +1,24 @@
+#!/usr/bin/expect -f
+# Example helper to run a command on the camera over SSH.
+# Do not put a real password in this file or commit one.
+#
+#   export CAMPW='your-camera-password'
+#   export CAMHOST='192.168.1.100'   # camera IPv4, example only
+#   ./cam.exp.example 'uname -a'
+#
+set timeout 20
+set cmd [lindex $argv 0]
+if {[info exists env(CAMHOST)] && $env(CAMHOST) ne ""} {
+	set host $env(CAMHOST)
+} else {
+	set host "192.168.1.100"
+}
+if {![info exists env(CAMPW)] || $env(CAMPW) eq ""} {
+	puts stderr "Set CAMPW in the environment; do not hard-code the password."
+	exit 1
+}
+spawn ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no root@$host $cmd
+expect {
+	"assword:" { send "$env(CAMPW)\r"; exp_continue }
+	eof
+}

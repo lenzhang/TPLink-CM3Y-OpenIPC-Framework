@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 the TPLink-CM3Y-OpenIPC-Framework authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+Third-party components retain their own licenses. In particular:
+
+- The AltoBeam (ATBM) USB Wi-Fi driver (openipc/atbm-wifi) is licensed under
+  the GNU General Public License (GPL). The prebuilt module
+  drivers/atbm/atbm603x_wifi_usb.ko and the small compile patch in
+  drivers/atbm/ are provided under that license. See
+  https://github.com/openipc/atbm-wifi for the corresponding source.
+- OpenIPC firmware, kernel, toolchain, and the SC3335 MIPI sensor module come
+  from the OpenIPC project and/or TalusL/OpenIPC-CT3CY and keep their upstream
+  licenses. This repository does not redistribute the full firmware images;
+  download them from the upstream release pages linked in the README.
+- SigmaStar/SmartSens binary blobs that ship inside the OpenIPC image (mhal,
+  ISP firmware, sensor IQ) remain under their respective licenses.

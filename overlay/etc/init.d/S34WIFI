@@ -1,0 +1,5 @@
+#!/bin/sh
+# CM3Y: WiFi power GPIO14 is active HIGH (TP oem.config wifi_enable=14 active_low=0)
+gpio set 14
+sleep 2
+[ -e /sys/module/atbm603x_wifi_usb ] || insmod /lib/modules/4.9.84/extra/atbm603x_wifi_usb.ko

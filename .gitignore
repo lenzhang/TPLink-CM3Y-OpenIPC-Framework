@@ -1,0 +1,24 @@
+.DS_Store
+*.swp
+*~
+.env
+.env.*
+*.raw
+*.orig
+# Never commit credentials, dumps, or full firmware images
+*password*
+*passwd*
+*secret*
+*token*
+dotKey*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.bin
+*.img
+dump*.bin
+openipc*.bin
+# Keep documented kernel kconfig (text) and kernel modules we ship
+!drivers/atbm/kernel.config
+!drivers/**/*.ko

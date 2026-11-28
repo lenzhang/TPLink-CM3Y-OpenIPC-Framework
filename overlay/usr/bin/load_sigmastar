@@ -1,0 +1,59 @@
+#!/bin/sh
+#
+# OpenIPC.org | 2024
+#
+
+MODULE=/lib/modules/4.9.84/sigmastar
+SENSOR=$(fw_printenv -n sensor)
+
+detect_sensor() {
+	SENSOR=sc3335
+	fw_setenv sensor "$SENSOR"
+}
+
+set_sensor() {
+		if [ -f $MODULE/sensor_sc3335_mipi.ko ] && [ "$(fw_printenv -n sensor_pad 2>/dev/null)" != pwm ]; then insmod $MODULE/sensor_sc3335_mipi.ko chmap=1; else insmod $MODULE/sc3335.ko chmap=1; fi
+}
+
+insert_ko() {
+	insmod $MODULE/mhal.ko
+	insmod $MODULE/mi_common.ko
+	insmod $MODULE/mi_sys.ko cmdQBufSize=256 logBufSize=256
+	insmod $MODULE/mi_rgn.ko
+	insmod $MODULE/mi_ai.ko
+	insmod $MODULE/mi_ao.ko
+	insmod $MODULE/mi_sensor.ko
+	insmod $MODULE/mi_shadow.ko
+	insmod $MODULE/mi_divp.ko
+	insmod $MODULE/mi_vif.ko
+	insmod $MODULE/mi_vpe.ko
+	insmod $MODULE/mi_venc.ko fw_path=/etc/firmware/chagall.bin
+
+	MAJOR=$(awk '$2=="mi_poll" {print $1}' /proc/devices)
+	mknod /dev/mi_poll c "$MAJOR" 0
+	echo isproot /etc/firmware > /dev/ispmid
+}
+
+if [ ! -e /sys/module/mi_common ]; then
+	insert_ko
+fi
+
+if [ -z "$1" ] || [ -z "$SENSOR" ]; then
+	echo -e "\n\e[1;33mAutodetect sensor\e[0m\n" | logger -s -t OpenIPC
+	detect_sensor
+fi
+
+if [ -z "$SENSOR" ]; then
+	echo -e "\n\e[1;31mSensor parameter MISSING\e[0m\n" | logger -s -t OpenIPC
+	exit 1
+fi
+
+DRIVER=$(ls /sys/module | grep $SENSOR)
+if [ -n "$DRIVER" ]; then
+	rmmod $DRIVER
+fi
+
+echo -e "\n\e[1;32mSensor assigned - $SENSOR\e[0m\n" | logger -s -t OpenIPC
+set_sensor
+
+exit 0
